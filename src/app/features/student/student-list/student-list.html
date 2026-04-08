@@ -1,0 +1,27 @@
+<div class="container-fluid py-3">
+  <!-- ================== Leave History Table ================== -->
+  <div class="card shadow">
+    <button class="btn btn-sm btn-success ms-auto" (click)="openCreateModal()">
+      <i class="fa fa-plus me-1"></i> Add New Department
+    </button>
+    <!-- Table Header -->
+    <div class="card-header bg-purple text-white d-flex align-items-center">
+      <h5 class="mb-0 me-auto">Leave History</h5>
+      <!-- Refresh Button -->
+      <button class="btn btn-sm btn-light me-2" (click)="refreshData()">
+        <i class="fa fa-sync-alt"></i> Refresh
+      </button>
+    </div>
+    <!-- Table Body -->
+    <div class="card-body">
+      <!-- Leave Requests Table -->
+      <app-smart-table
+        mode="client"
+        [data]="students()"
+        [columns]="Columns"
+        [rowActions]="rowActions"
+        (rowAction)="onRowAction($event)">
+      </app-smart-table>
+    </div>
+  </div>
+</div>

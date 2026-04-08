@@ -1,0 +1,280 @@
+<div class="table-container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <!-- Header: Page Size Selector -->
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        <label class="mb-0 text-muted small">Show</label>
+        <select
+          class="form-select form-select-sm"
+          style="width: 80px"
+          [value]="
+            mode() === 'client' ? pageSize() : effectivePagination()?.pageSize
+          "
+          (change)="onPageSizeChange($any($event.target).value)">
+          @for (size of pageSizeOptions(); track size) {
+          <option [value]="size">{{ size }}</option>
+          }
+        </select>
+        <label class="mb-0 text-muted small">entries</label>
+      </div>
+
+      <!-- Optional: Bulk actions -->
+      @if (selectable() && selectedRows().size > 0) {
+      <div class="text-muted small">
+        {{ selectedRows().size }} row(s) selected
+      </div>
+      }
+    </div>
+
+    <!-- Search Bar -->
+    @if (searchable()) {
+    <div class="table-search mb-3">
+      <input
+        type="text"
+        class="form-control form-control-sm"
+        [placeholder]="searchPlaceholder()"
+        style="width: 300px; max-width: 300px; min-width: 200px;"
+        [value]="searchTerm()"
+        (input)="onSearchInput($any($event.target).value)" />
+    </div>
+    }
+
+  </div>
+
+  <!-- Table Body -->
+  <!-- Loading State -->
+  @if (loading()) {
+  <div class="text-center p-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Loading data...</p>
+  </div>
+  }
+
+  <!-- Table -->
+  @if (!loading()) {
+  <div class="e-category table-responsive custom-scrollbar">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <!-- Selection Checkbox -->
+          @if (selectable()) {
+          <th style="width: 40px">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              [checked]="allSelected()"
+              (change)="toggleSelectAll()" />
+          </th>
+          }
+
+          <!-- Column Headers -->
+          @for (column of visibleColumns(); track column.key) {
+          <th
+            [class]="column.headerClass"
+            [style.width]="column.width"
+            [style.text-align]="column.align || 'left'"
+            [class.sortable]="column.sortable"
+            [class.active-sort]="sortBy() === column.key"
+            (click)="onSort(column)">
+            <div class="d-flex align-items-center gap-1">
+              <span>{{ column.label }}</span>
+              @if (column.sortable) {
+              <span class="sort-icon">{{ getSortIcon(column) }}</span>
+              }
+            </div>
+          </th>
+          }
+
+          <!-- Actions Column -->
+          @if (rowActions().length > 0) {
+          <th style="width: 120px; text-align: center">Actions</th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @if (displayData().length === 0) {
+        <tr>
+          <td
+            [attr.colspan]="
+                  visibleColumns().length +
+                  (selectable() ? 1 : 0) +
+                  (rowActions().length > 0 ? 1 : 0)
+                "
+            class="text-center p-5">
+            <div class="text-muted">
+              <i class="fa fa-inbox fa-2x mb-2"></i>
+              <p>{{ emptyMessage() }}</p>
+            </div>
+          </td>
+        </tr>
+        }
+
+        @for (row of displayData(); track $index) {
+        <tr [class.table-active]="isRowSelected($index)">
+          <!-- Selection Checkbox -->
+          @if (selectable()) {
+          <td>
+            @if (isRowSelectable(row)) {
+            <input
+              type="checkbox"
+              class="form-check-input"
+              [checked]="isRowSelected($index)"
+              (change)="toggleSelectRow($index)" />
+            } @else {
+            <!-- optional: empty space ya disabled icon -->
+            <div class="d-flex align-items-center gap-1">
+              <!-- Show Pending icon in blue -->
+               -
+              <!-- <i
+                class="fa fa-hourglass-half"
+                title="Pending"
+                style="pointer-events: none; opacity: 1; color: #1e90ff;">
+              </i> -->
+            </div>
+            }
+          </td>
+          }
+
+          <!-- Data Cells -->
+          @for (column of visibleColumns(); track column.key) {
+          <td
+            [class]="getCellClass(row, column)"
+            [style.text-align]="column.align || 'left'">
+            @if (column.template) {
+            <ng-container
+              [ngTemplateOutlet]="column.template"
+              [ngTemplateOutletContext]="{
+                        $implicit: row,
+                        column: column,
+                      }">
+            </ng-container>
+            } @else if (column.format) {
+            <span [innerHTML]="getCellValue(row, column)"></span>
+            } @else {
+            {{ getCellValue(row, column) }}
+            }
+          </td>
+          }
+
+          <!-- Action Buttons -->
+          @if (rowActions().length > 0) {
+          <td class="text-center">
+            <div class="btn-group btn-group-xs gap-1" role="group">
+              @for (action of rowActions(); track action.action) {
+              @if (shouldShowAction(action, row)) {
+              <button
+                [class]="
+                            action.class || 'btn btn-xs btn-outline-primary'
+                          "
+                [title]="action.label"
+                (click)="onRowAction(action.action, row, $index)">
+                @if (action.icon) {
+                <i [class]="action.icon"></i>
+                } @else {
+                {{ action.label }}
+                }
+              </button>
+              }
+              }
+            </div>
+          </td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+
+    <!-- Pagination Footer -->
+    @if (
+    !loading() &&
+    effectivePagination() &&
+    effectivePagination()!.totalElements > 0
+    ) {
+    <div class="card-footer">
+      <div class="d-flex align-items-center justify-content-between">
+        <!-- Page Info -->
+        <div class="text-muted small">
+          Showing {{ getPageRange() }} entries
+        </div>
+
+        <!-- Pagination Controls -->
+        <ul class="pagination pagination-sm mb-0">
+          <!-- First Page -->
+          <li
+            class="page-item"
+            [class.disabled]="effectivePagination()!.first">
+            <a
+              class="page-link"
+              href="javascript:void(0)"
+              (click)="goToFirstPage()">
+              «
+            </a>
+          </li>
+
+          <!-- Previous Page -->
+          <li
+            class="page-item"
+            [class.disabled]="effectivePagination()!.first">
+            <a
+              class="page-link"
+              href="javascript:void(0)"
+              (click)="goToPreviousPage()">
+              ‹
+            </a>
+          </li>
+
+          <!-- Page Numbers -->
+          @for (page of pageNumbers(); track page) {
+          @if (page === null) {
+          <li class="page-item disabled">
+            <span class="page-link">...</span>
+          </li>
+          } @else {
+          <li
+            class="page-item"
+            [class.active]="
+                      effectivePagination()!.pageNumber === page - 1
+                    ">
+            <a
+              class="page-link"
+              href="javascript:void(0)"
+              (click)="onPageChange(page - 1)">
+              {{ page }}
+            </a>
+          </li>
+          }
+          }
+
+          <!-- Next Page -->
+          <li
+            class="page-item"
+            [class.disabled]="effectivePagination()!.last">
+            <a
+              class="page-link"
+              href="javascript:void(0)"
+              (click)="goToNextPage()">
+              ›
+            </a>
+          </li>
+
+          <!-- Last Page -->
+          <li
+            class="page-item"
+            [class.disabled]="effectivePagination()!.last">
+            <a
+              class="page-link"
+              href="javascript:void(0)"
+              (click)="goToLastPage()">
+              »
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    }
+  </div>
+  }
+</div>

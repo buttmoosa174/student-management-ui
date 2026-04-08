@@ -1,0 +1,33 @@
+<div class="modal-header">
+  <h5 class="modal-title d-flex align-items-center gap-2">
+    @if (config().icon) {
+      <i class="fa {{ config().icon }} {{ config().iconColor || '' }}" aria-hidden="true"></i>
+    }
+    {{ config().title }}
+  </h5>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="cancel()"
+  ></button>
+</div>
+<div class="modal-body">
+  <p class="mb-0">{{ config().message }}</p>
+</div>
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-secondary"
+    (click)="cancel()"
+  >
+    {{ config().cancelText || 'Cancel' }}
+  </button>
+  <button
+    type="button"
+    class="btn btn-{{ config().confirmVariant || 'primary' }}"
+    (click)="confirm()"
+  >
+    {{ config().confirmText || 'Confirm' }}
+  </button>
+</div>

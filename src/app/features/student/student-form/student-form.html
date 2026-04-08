@@ -1,0 +1,50 @@
+<div class="user-form-container">
+    <div class="card">
+
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                @if (student) {
+                Edit Student
+                } @else {
+                Create Student
+                }
+            </h5>
+        </div>
+        <div class="card-body">
+            <form [formGroup]="studentForm" (ngSubmit)="onSubmit()">
+                <div class="row">
+                    <div class="col-md-12 form-group mb-3">
+                        <app-smart-input type="text" label="Course"
+                            placeholder="Enter Course" formControlName="course"
+                            [id]="'Course'"></app-smart-input>
+                    </div>
+                    <div class="col-md-12 form-group mb-3">
+                        <app-smart-input type="text" label="Email"
+                            placeholder="Enter Email" formControlName="email"
+                            [id]="'Email'"></app-smart-input>
+                    </div>
+                    <div class="col-md-12 form-group mb-3">
+                        <app-smart-input type="text" label="Name"
+                            placeholder="Enter Name" formControlName="name"
+                            [id]="'Name'"></app-smart-input>
+                    </div>
+                </div>
+                <div
+                    class="d-flex gap-2 justify-content-end mt-4 pt-3 border-top">
+                    <button type="button" class="btn btn-secondary"
+                        (click)="onCancel()" [disabled]="loading()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary"
+                        [disabled]="loading() || studentForm.invalid">
+                        @if (loading()) {
+                        <span class="spinner-border spinner-border-sm me-2"
+                            role="status" aria-hidden="true"></span>
+                        }
+                        Submit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

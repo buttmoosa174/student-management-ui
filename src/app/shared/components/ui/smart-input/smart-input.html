@@ -1,0 +1,45 @@
+@let ctrl = control()?.control;
+@if (ctrl) {
+  <label [htmlFor]="inputId()" class="form-label">
+    {{ label() }}
+    @if (required()) {
+      <span class="text-danger">*</span>
+    }
+  </label>
+
+  @if(type() === 'textarea') {
+    <textarea
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [value]="value()"
+      (input)="onInput($event)"
+      (blur)="onBlur()"
+      class="form-control"
+      [id]="inputId()"
+      [class.is-invalid]="ctrl.invalid && (ctrl.dirty || ctrl.touched)"
+      rows="4"
+    ></textarea>
+  } @else {
+
+  <input
+    [type]="type()"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [value]="value()"
+    (input)="onInput($event)"
+    (blur)="onBlur()"
+    class="form-control"
+    [id]="inputId()"
+    [attr.min]="min()"
+    [attr.max]="max()"
+    [attr.maxlength]="maxLength()"
+    [class.is-invalid]="ctrl.invalid && (ctrl.dirty || ctrl.touched)"
+  />
+  }
+
+  @if (ctrl.invalid && (ctrl.dirty || ctrl.touched)) {
+    <div class="invalid-feedback">
+      {{ getErrorMessage(ctrl.errors) }}
+    </div>
+  }
+}

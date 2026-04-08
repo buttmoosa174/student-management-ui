@@ -1,0 +1,103 @@
+.leave-card {
+  border-radius: 0.75rem;
+  transition: all 0.18s ease;
+  background: white;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08) !important;
+  }
+
+  .card-body {
+    padding: 0.75rem 0.75rem;   /* was 1rem 0.75rem → now tighter */
+  }
+
+  .icon {
+    opacity: 0.9;
+    line-height: 1;
+    margin-bottom: 0.5rem !important;  /* force smaller space */
+  }
+
+  .card-title {
+    font-size: 1rem;
+    color: #2c3e50;
+    margin-bottom: 0.375rem !important;
+  }
+
+  .small strong {
+    font-size: 1.1rem;
+  }
+
+  &.medical   { border-top: 3px solid #dc3545; }
+  &.casual    { border-top: 3px solid #0d6efd; }
+  &.annual    { border-top: 3px solid #198754; }
+}
+
+.btn-purple {
+  background-color: #6f42c1;
+  border-color: #6f42c1;
+  color: white !important;
+  font-weight: 500;
+  &:hover {
+    background-color: #5a32a3;
+    border-color: #5a32a3;
+  }
+}
+
+/* Remove duplicated / conflicting rules */
+.card {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Less aggressive section spacing */
+.mb-4 {
+  margin-bottom: 1.5rem !important;  /* override bootstrap's 3rem */
+}
+
+.social-widget {
+  transition: all 0.2s ease;
+  
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08) !important;
+  }
+
+  .social-icons {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .social-content {
+    .counter {
+      font-size: 2.25rem;
+      line-height: 1;
+    }
+    
+    .f-light {
+      font-size: 0.875rem;
+      color: #8a94a6;
+    }
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+}
+
+/* Button shake/ripple animation */
+@keyframes clickBounce {
+  0% { transform: scale(1); }
+  25% { transform: scale(0.95); }
+  50% { transform: scale(1.05); }
+  75% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+.click-animate {
+  animation: clickBounce 0.3s ease-in-out;
+}

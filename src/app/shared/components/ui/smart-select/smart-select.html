@@ -1,0 +1,31 @@
+@let ctrl = control()?.control;
+@if (ctrl) {
+  <label [htmlFor]="inputId()" class="form-label">
+    {{ label() }}
+    @if (required()) {
+      <span class="text-danger">*</span>
+    }
+  </label>
+  <select
+    [disabled]="disabled()"
+    [value]="value()"
+    (change)="onSelectionChange($event)"
+    (blur)="onBlur()"
+    class="form-control"
+    [id]="inputId()"
+    [class.is-invalid]="ctrl.invalid && (ctrl.dirty || ctrl.touched)"
+  >
+    <option value="">{{ placeholder() }}</option>
+    @for (option of options(); track getOptionKey(option)) {
+      <option [value]="getOptionKey(option)" [selected]="getOptionKey(option) === value()">
+        {{ getOptionLabel(option) }}
+      </option>
+    }
+  </select>
+
+  @if (ctrl.invalid && (ctrl.dirty || ctrl.touched)) {
+    <div class="invalid-feedback">
+      {{ getErrorMessage(ctrl.errors) }}
+    </div>
+  }
+}
